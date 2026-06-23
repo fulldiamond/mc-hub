@@ -1,0 +1,555 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==================== USERS & AUTH ====================
+
+model User {
+  id                    String          @id @default(cuid())
+  email                 String          @unique
+  username              String          @unique
+  password              String
+  displayName           String?
+  avatar                String?
+  bio                   String?
+  role                  UserRole        @default(USER)
+  emailVerified         DateTime?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  
+  favorites             Favorite[]
+  comments              Comment[]
+  notifications         Notification[]
+  adminLogs             AdminLog[]
+
+  @@index([email])
+  @@index([username])
+}
+
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+}
+
+model Favorite {
+  id            String        @id @default(cuid())
+  userId        String
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          FavoriteType
+  relatedId     String
+  createdAt     DateTime      @default(now())
+
+  @@unique([userId, type, relatedId])
+  @@index([userId])
+}
+
+enum FavoriteType {
+  VERSION
+  RECORD
+  PLAYER
+  TOURNAMENT
+  WIKI_PAGE
+}
+
+// ==================== MINECRAFT VERSIONS ====================
+
+model MinecraftVersion {
+  id            String        @id @default(cuid())
+  versionNumber String        @unique
+  edition       Edition
+  releaseType   ReleaseType
+  releaseDate   DateTime
+  description   String?
+  changelog     Changelog?
+  highlights    String[]
+  downloads     Json?
+  meta          Json?
+  
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  comparisons   VersionComparison[]
+
+  @@index([edition])
+  @@index([releaseDate])
+}
+
+enum Edition {
+  JAVA
+  BEDROCK
+}
+
+enum ReleaseType {
+  SNAPSHOT
+  PRE_RELEASE
+  RELEASE
+  BETA
+}
+
+model Changelog {
+  id            String        @id @default(cuid())
+  versionId     String        @unique
+  version       MinecraftVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  
+  additions     ChangelogEntry[]
+  removals      ChangelogEntry[]
+  changes       ChangelogEntry[]
+  bugFixes      ChangelogEntry[]
+  technicalChanges ChangelogEntry[]
+  
+  content       String        // Full HTML content
+  markdown      String        // Raw markdown
+  
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  @@index([versionId])
+}
+
+model ChangelogEntry {
+  id            String        @id @default(cuid())
+  changelogId   String
+  changelog     Changelog     @relation(fields: [changelogId], references: [id], onDelete: Cascade)
+  
+  type          ChangeType
+  title         String
+  description   String
+  category      String        // Blocks, Mobs, Items, etc.
+  
+  createdAt     DateTime      @default(now())
+
+  @@index([changelogId])
+}
+
+enum ChangeType {
+  ADDITION
+  REMOVAL
+  CHANGE
+  BUG_FIX
+  TECHNICAL
+}
+
+model VersionComparison {
+  id              String        @id @default(cuid())
+  versionId1      String
+  version1        MinecraftVersion @relation(fields: [versionId1], references: [id], onDelete: Cascade)
+  versionId2      String
+  version2        MinecraftVersion @relation(fields: [versionId2], references: [id], onDelete: Cascade, name: "VersionComparison2")
+  
+  differences     Json
+  createdAt       DateTime      @default(now())
+
+  @@unique([versionId1, versionId2])
+}
+
+// ==================== WORLD RECORDS ====================
+
+model Player {
+  id            String        @id @default(cuid())
+  username      String        @unique
+  discordId     String?       @unique
+  twitchUrl     String?
+  youtubeUrl    String?
+  twitterUrl    String?
+  country       String?
+  
+  records       Record[]
+  teams         Team[]
+  playerStats   PlayerStats?
+  
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  @@index([username])
+}
+
+model Record {
+  id              String        @id @default(cuid())
+  playerId        String
+  player          Player        @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  
+  category        RecordCategory
+  timeMs          Int           // Time in milliseconds
+  timeDisplay     String        // Human readable: "1:23:45"
+  date            DateTime
+  version         String
+  seed            String?
+  description     String?
+  videoUrl        String?
+  
+  isWorldRecord   Boolean       @default(true)
+  previousRecord  Int?          // Position in rankings
+  
+  meta            Json?         // Additional metadata
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([playerId])
+  @@index([category])
+  @@index([date])
+  @@index([timeMs])
+}
+
+enum RecordCategory {
+  ANY_PERCENT
+  GLITCHLESS
+  RANDOM_SEED
+  SET_SEED
+  HARDCORE
+  RSG
+  SSG
+  DOOR_ONLY
+  NO_NETHER
+  SPEEDRUNNER_RACE
+}
+
+model PlayerStats {
+  id            String        @id @default(cuid())
+  playerId      String        @unique
+  player        Player        @relation(fields: [playerId], references: [id], onDelete: Cascade)
+  
+  totalRecords  Int           @default(0)
+  personalBest  Int?          // Fastest time in milliseconds
+  averageTime   Int?
+  
+  updatedAt     DateTime      @updatedAt
+}
+
+// ==================== ESPORTS ====================
+
+model Tournament {
+  id              String        @id @default(cuid())
+  name            String
+  slug            String        @unique
+  description     String?
+  
+  date            DateTime
+  endDate         DateTime?
+  location        String?
+  organizer       String
+  
+  format          TournamentFormat
+  prizePool       Float?
+  currency        String        @default("USD")
+  
+  website         String?
+  discordUrl      String?
+  
+  teams           Team[]
+  matches         Match[]
+  standings       Standings[]
+  
+  status          TournamentStatus @default(UPCOMING)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([date])
+  @@index([status])
+}
+
+enum TournamentFormat {
+  TEAMS
+  INDIVIDUAL
+  BATTLE_ROYALE
+  SPEEDRUN_LEAGUE
+  TOURNAMENT_ARC
+}
+
+enum TournamentStatus {
+  UPCOMING
+  ONGOING
+  COMPLETED
+  CANCELLED
+}
+
+model Team {
+  id              String        @id @default(cuid())
+  name            String
+  tournamentId    String
+  tournament      Tournament    @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  
+  players         Player[]
+  matches         Match[]
+  seed            Int?
+  standing        Int?
+  
+  createdAt       DateTime      @default(now())
+
+  @@unique([tournamentId, name])
+  @@index([tournamentId])
+}
+
+model Match {
+  id              String        @id @default(cuid())
+  tournamentId    String
+  tournament      Tournament    @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  
+  team1Id         String?
+  team1           Team?         @relation("MatchTeam1", fields: [team1Id], references: [id])
+  team2Id         String?
+  team2           Team?         @relation("MatchTeam2", fields: [team2Id], references: [id])
+  
+  winner          String?       // Team ID
+  score1          Int?
+  score2          Int?
+  
+  scheduledTime   DateTime
+  actualTime      DateTime?
+  stream          String?
+  
+  status          MatchStatus   @default(SCHEDULED)
+  createdAt       DateTime      @default(now())
+
+  @@index([tournamentId])
+  @@relation("MatchTeam1")
+  @@relation("MatchTeam2")
+}
+
+enum MatchStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELLED
+}
+
+model Standings {
+  id              String        @id @default(cuid())
+  tournamentId    String        @unique
+  tournament      Tournament    @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  
+  data            Json          // Rankings data
+  updatedAt       DateTime      @updatedAt
+}
+
+// ==================== WIKI ====================
+
+model WikiCategory {
+  id              String        @id @default(cuid())
+  name            String        @unique
+  slug            String        @unique
+  description     String?
+  icon            String?
+  order           Int           @default(0)
+  
+  pages           WikiPage[]
+  
+  @@index([slug])
+}
+
+model WikiPage {
+  id              String        @id @default(cuid())
+  title           String
+  slug            String        @unique
+  categoryId      String
+  category        WikiCategory  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  
+  content         String        // HTML content
+  markdown        String        // Raw markdown
+  summary         String?
+  
+  meta            WikiMeta?
+  relatedPages    WikiPageRelation[] @relation("fromPage")
+  relatedFrom     WikiPageRelation[] @relation("toPage")
+  
+  viewCount       Int           @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([categoryId])
+  @@index([slug])
+}
+
+model WikiMeta {
+  id              String        @id @default(cuid())
+  pageId          String        @unique
+  page            WikiPage      @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  
+  type            WikiPageType
+  image           String?
+  craftingRecipe  Json?
+  stats           Json?
+  drops           Json?
+  spawnConditions Json?
+  
+  @@index([pageId])
+}
+
+enum WikiPageType {
+  BLOCK
+  ITEM
+  MOB
+  BIOME
+  DIMENSION
+  STRUCTURE
+  MECHANIC
+  COMMAND
+  ADVANCEMENT
+}
+
+model WikiPageRelation {
+  id              String        @id @default(cuid())
+  fromPageId      String
+  fromPage        WikiPage      @relation("fromPage", fields: [fromPageId], references: [id], onDelete: Cascade)
+  toPageId        String
+  toPage          WikiPage      @relation("toPage", fields: [toPageId], references: [id], onDelete: Cascade)
+  
+  @@unique([fromPageId, toPageId])
+}
+
+// ==================== CONTENT & COMMENTS ====================
+
+model Comment {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type            CommentType
+  relatedId       String        // Record ID, Tournament ID, etc.
+  
+  content         String
+  likes           Int           @default(0)
+  
+  isModeratorApproved Boolean   @default(false)
+  isDeleted       Boolean       @default(false)
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([relatedId])
+}
+
+enum CommentType {
+  RECORD
+  TOURNAMENT
+  WIKI_PAGE
+  CHANGELOG
+}
+
+// ==================== NOTIFICATIONS ====================
+
+model Notification {
+  id              String        @id @default(cuid())
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type            NotificationType
+  title           String
+  message         String
+  link            String?
+  
+  isRead          Boolean       @default(false)
+  createdAt       DateTime      @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+enum NotificationType {
+  NEW_VERSION
+  NEW_RECORD
+  TOURNAMENT_UPDATE
+  FAVORITE_UPDATED
+  WIKI_UPDATED
+}
+
+// ==================== DATA SOURCES ====================
+
+model DataSource {
+  id              String        @id @default(cuid())
+  name            String
+  type            SourceType
+  url             String
+  lastChecked     DateTime?
+  lastSuccess     DateTime?
+  status          SourceStatus  @default(ACTIVE)
+  
+  config          Json?
+  headers         Json?
+  
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([type])
+}
+
+enum SourceType {
+  MINECRAFT_OFFICIAL
+  SPEEDRUN_COM
+  YOUTUBE
+  REDDIT
+  TWITTER
+  DISCORD
+  ESPORTS_SITE
+  WIKI
+}
+
+enum SourceStatus {
+  ACTIVE
+  INACTIVE
+  ERROR
+  MAINTENANCE
+}
+
+// ==================== ADMIN & LOGGING ====================
+
+model AdminLog {
+  id              String        @id @default(cuid())
+  adminId         String
+  admin           User          @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  
+  action          AdminAction
+  target          String        // Entity ID or name
+  targetType      String        // Entity type (User, Record, etc.)
+  details         Json?
+  
+  ipAddress       String?
+  userAgent       String?
+  
+  createdAt       DateTime      @default(now())
+
+  @@index([adminId])
+  @@index([createdAt])
+}
+
+enum AdminAction {
+  CREATE
+  UPDATE
+  DELETE
+  APPROVE
+  REJECT
+  BAN
+  UNBAN
+  RESET
+}
+
+model CronLog {
+  id              String        @id @default(cuid())
+  jobName         String
+  status          CronStatus
+  message         String?
+  itemsProcessed  Int           @default(0)
+  duration        Int?          // milliseconds
+  
+  createdAt       DateTime      @default(now())
+
+  @@index([jobName])
+  @@index([createdAt])
+}
+
+enum CronStatus {
+  STARTED
+  SUCCESS
+  ERROR
+  PARTIAL_ERROR
+}

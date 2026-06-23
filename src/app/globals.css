@@ -1,0 +1,100 @@
+/* src/app/globals.css */
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+@layer base {
+  body {
+    @apply bg-minecraft-black text-minecraft-light-gray;
+  }
+
+  h1 {
+    @apply font-display text-minecraft-green;
+  }
+
+  h2 {
+    @apply font-display text-minecraft-green text-xl;
+  }
+
+  h3 {
+    @apply font-display text-minecraft-green text-lg;
+  }
+
+  a {
+    @apply transition-colors;
+  }
+
+  button {
+    @apply transition-all;
+  }
+}
+
+@layer components {
+  .minecraft-card {
+    @apply bg-minecraft-dark-gray border-4 border-minecraft-black shadow-minecraft;
+  }
+
+  .minecraft-button {
+    @apply px-4 py-2 bg-minecraft-green border-4 border-minecraft-black text-minecraft-black font-display hover:bg-minecraft-dark-green active:translate-y-1 transition-all;
+  }
+
+  .minecraft-button-secondary {
+    @apply px-4 py-2 bg-minecraft-purple border-4 border-minecraft-black text-white font-display hover:bg-minecraft-end-purple active:translate-y-1 transition-all;
+  }
+
+  .minecraft-input {
+    @apply w-full px-3 py-2 bg-minecraft-dark-gray border-3 border-minecraft-black text-minecraft-light-gray placeholder-minecraft-stone focus:outline-none focus:border-minecraft-green;
+  }
+
+  .container-minecraft {
+    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+  }
+}
+
+@font-face {
+  font-family: 'Minecraft Ten';
+  src: url('https://fonts.googleapis.com/css2?family=Minecraft&display=swap');
+}
+
+@font-face {
+  font-family: 'VT323';
+  src: url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+}
+
+/* Pixelated animations */
+@keyframes pixelShift {
+  0%, 100% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(1px, 0);
+  }
+  50% {
+    transform: translate(1px, 1px);
+  }
+  75% {
+    transform: translate(0, 1px);
+  }
+}
+
+.animate-pixel {
+  animation: pixelShift 0.2s linear;
+}
+
+/* Minecraft-style scrollbar */
+::-webkit-scrollbar {
+  width: 16px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #4CAF50;
+  border: 3px solid #0F0F0F;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3D8B40;
+}

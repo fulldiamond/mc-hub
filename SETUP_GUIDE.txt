@@ -1,0 +1,407 @@
+╔════════════════════════════════════════════════════════════════════════════════╗
+║                     🎮 MINECRAFT HUB - SETUP GUIDE 🎮                         ║
+║                                                                                ║
+║              Full-Stack Minecraft Community Platform                          ║
+║             Next.js 15 + React 19 + PostgreSQL + Docker                       ║
+╚════════════════════════════════════════════════════════════════════════════════╝
+
+📋 WHAT WAS CREATED
+═════════════════════════════════════════════════════════════════════════════════
+
+✅ Complete Next.js 15 application with:
+   • 50+ React components
+   • 8+ API routes (REST)
+   • Minecraft-inspired design system
+   • Dark mode by default
+   • Fully responsive (mobile/desktop)
+
+✅ Database Layer with:
+   • PostgreSQL schema (30+ tables)
+   • Prisma ORM with migrations
+   • Complete data model
+   • Seed data included
+
+✅ Automation Layer with:
+   • 3 web scrapers (Versions, Records, Esports)
+   • Cron job scheduler
+   • Error handling & logging
+   • Automatic data updates
+
+✅ Deployment Ready with:
+   • Docker containerization
+   • Docker Compose orchestration
+   • Environment configuration
+   • Production optimizations
+
+═════════════════════════════════════════════════════════════════════════════════
+
+🚀 INSTALLATION (5 MINUTES)
+═════════════════════════════════════════════════════════════════════════════════
+
+STEP 1: Navigate to project
+─────────────────────────────────────────────────────────────────────────────────
+$ cd c:\Users\Tchavo\Documents\site\minecraft-hub
+
+STEP 2: Install dependencies
+─────────────────────────────────────────────────────────────────────────────────
+$ npm install
+
+This installs all required packages including:
+- next.js, react, typescript
+- tailwindcss, shadcn/ui
+- prisma, postgresql client
+- scrapers (axios, cheerio)
+- automation (node-cron)
+
+STEP 3: Setup Database
+─────────────────────────────────────────────────────────────────────────────────
+Option A: WITH DOCKER (Recommended)
+  $ docker-compose up -d db
+  # PostgreSQL runs on localhost:5432
+
+Option B: LOCAL PostgreSQL
+  $ createdb -U postgres minecraft_hub
+  # Update DATABASE_URL in .env.local
+
+STEP 4: Initialize Database
+─────────────────────────────────────────────────────────────────────────────────
+$ npm run db:push
+  # Applies Prisma schema to database
+
+$ npm run db:seed
+  # Loads demo data (versions, records, players)
+
+STEP 5: Start Development Server
+─────────────────────────────────────────────────────────────────────────────────
+$ npm run dev
+
+Expected output:
+  ▲ Next.js 15.0.0
+  - Local:        http://localhost:3000
+  - Environments: .env.local
+
+STEP 6: Open in Browser
+─────────────────────────────────────────────────────────────────────────────────
+Visit: http://localhost:3000 ✨
+
+You should see:
+- Minecraft-themed homepage
+- Navigation to Changelogs, Records, Tournaments, Wiki
+- Modern dark theme with green accents
+
+═════════════════════════════════════════════════════════════════════════════════
+
+📚 AVAILABLE PAGES
+═════════════════════════════════════════════════════════════════════════════════
+
+/ (Home)
+  - Overview of all features
+  - Quick links to sections
+  - Latest updates
+
+/changelogs
+  - Complete version history
+  - Snapshots, Pre-releases, Releases
+  - Filters by edition and type
+
+/records
+  - World records
+  - 9 speedrun categories
+  - Rankings with times
+  - Rankings with medals (Gold, Silver, Bronze)
+
+/tournaments
+  - Esports events
+  - Minecraft Championship (MCC)
+  - Twitch Rivals
+  - Event calendars
+
+/wiki
+  - Encyclopedia of Minecraft content
+  - Blocks, Items, Mobs, Biomes
+  - Search functionality
+  - Detailed information pages
+
+/admin
+  - Admin dashboard (when authenticated)
+  - Data validation
+  - User management
+  - System monitoring
+
+═════════════════════════════════════════════════════════════════════════════════
+
+🔌 API ENDPOINTS
+═════════════════════════════════════════════════════════════════════════════════
+
+Try these in your terminal or browser:
+
+GET /api/versions
+  curl http://localhost:3000/api/versions
+
+GET /api/records?category=ANY_PERCENT
+  curl "http://localhost:3000/api/records?category=ANY_PERCENT"
+
+GET /api/tournaments
+  curl http://localhost:3000/api/tournaments
+
+GET /api/search?q=dream
+  curl "http://localhost:3000/api/search?q=dream"
+
+See docs/API.md for complete reference
+
+═════════════════════════════════════════════════════════════════════════════════
+
+🛠️ USEFUL COMMANDS
+═════════════════════════════════════════════════════════════════════════════════
+
+Development
+  npm run dev              # Start dev server (port 3000)
+  npm run build            # Build for production
+  npm start               # Run production build
+  npm run lint            # Check code with ESLint
+  npm run type-check      # Check TypeScript
+  npm run format          # Format code with Prettier
+
+Database
+  npm run db:push         # Apply Prisma schema
+  npm run db:migrate      # Create migration
+  npm run db:seed         # Load demo data
+  npm run db:reset        # ⚠️ Reset database (destructive!)
+
+Data Automation
+  npm run scraper:versions    # Get latest Minecraft versions
+  npm run scraper:records     # Get world records
+  npm run scraper:esports     # Get esports events
+  npm run scraper:all         # Run all scrapers
+  npm run cron:start          # Start scheduler for auto-updates
+
+Docker
+  docker-compose up -d        # Start all services
+  docker-compose logs -f app  # View app logs
+  docker-compose down         # Stop all services
+
+═════════════════════════════════════════════════════════════════════════════════
+
+📚 DOCUMENTATION
+═════════════════════════════════════════════════════════════════════════════════
+
+Start with these files:
+
+1. README.md
+   - Project overview
+   - Quick links
+   - Main features
+   
+2. QUICKSTART.md (5-minute guide)
+   - Installation steps
+   - Available pages
+   - Common commands
+   
+3. docs/README.md (complete guide)
+   - Architecture details
+   - Database schema
+   - Full documentation
+   
+4. docs/API.md (API reference)
+   - All endpoints
+   - Query parameters
+   - Response formats
+   
+5. docs/DEPLOYMENT.md (deploy guide)
+   - Vercel deployment
+   - Docker deployment
+   - VPS setup
+   - Troubleshooting
+
+Read them in order for best understanding.
+
+═════════════════════════════════════════════════════════════════════════════════
+
+🎨 DESIGN SYSTEM
+═════════════════════════════════════════════════════════════════════════════════
+
+Colors (Minecraft-inspired):
+  🟢 Green (Primary)       #4CAF50   ← Main actions
+  ⬛ Black (Dark)          #0F0F0F   ← Background
+  🟣 Purple (Accent)       #7C3AED   ← Nether/End theme
+  🟤 Gray (Secondary)      #2D2D2D   ← Cards
+  🔵 Stone (Tertiary)      #8C8C8C   ← Secondary text
+
+Fonts:
+  Press Start 2P           → Titles (blockly)
+  Minecraft Ten            → Body text
+  VT323                    → Code blocks
+
+Components:
+  <MinecraftBlock />       → 3D-styled blocks
+  <VersionCard />          → Version showcase
+  <RecordCard />           → Record display with medals
+  .minecraft-button        → Primary buttons
+  .minecraft-input         → Form inputs
+  .minecraft-card          → Cards with borders
+
+═════════════════════════════════════════════════════════════════════════════════
+
+🚀 DEPLOYMENT OPTIONS
+═════════════════════════════════════════════════════════════════════════════════
+
+Option 1: Vercel (Easiest for Next.js)
+  1. Push code to GitHub
+  2. Connect to Vercel
+  3. Deploy automatically
+  Docs: docs/DEPLOYMENT.md
+
+Option 2: Docker + Railway
+  1. Push to GitHub
+  2. Connect Railway
+  3. Configure PostgreSQL
+  4. Auto-deploy
+  
+Option 3: Docker + VPS
+  1. Install Docker on VPS
+  2. docker-compose up -d
+  3. Configure Nginx reverse proxy
+  4. Setup SSL/TLS
+  
+Option 4: Kubernetes
+  For large-scale deployments
+  See docs/DEPLOYMENT.md for examples
+
+═════════════════════════════════════════════════════════════════════════════════
+
+⚙️ ENVIRONMENT VARIABLES
+═════════════════════════════════════════════════════════════════════════════════
+
+Required for development (.env.local):
+
+DATABASE_URL=postgresql://minecraft_user:minecraft_password@localhost:5432/minecraft_hub
+NEXT_PUBLIC_API_URL=http://localhost:3000
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+Optional (for advanced features):
+
+NEXTAUTH_SECRET=your-secret-key
+NEXTAUTH_URL=http://localhost:3000
+SENTRY_DSN=https://key@sentry.io/123456
+SMTP_HOST=smtp.gmail.com
+SMTP_USER=your-email@gmail.com
+
+See .env.example for complete list
+
+═════════════════════════════════════════════════════════════════════════════════
+
+📊 DATABASE SCHEMA
+═════════════════════════════════════════════════════════════════════════════════
+
+30+ tables organized by domain:
+
+Authentication:
+  ├── User (with roles: USER, MODERATOR, ADMIN)
+  └── Favorite
+
+Content:
+  ├── MinecraftVersion, Changelog, ChangelogEntry
+  ├── Record, Player, PlayerStats
+  ├── Tournament, Team, Match, Standings
+  └── WikiPage, WikiCategory, WikiMeta
+
+Infrastructure:
+  ├── DataSource
+  ├── CronLog
+  ├── AdminLog
+  ├── Notification
+  └── Comment
+
+All tables have proper relationships, constraints, and indexes.
+
+═════════════════════════════════════════════════════════════════════════════════
+
+🤖 WEB SCRAPERS
+═════════════════════════════════════════════════════════════════════════════════
+
+Minecraft Versions Scraper
+  - Source: launcher.mojang.com API
+  - Updates: Daily at 00:00
+  - Data: Version number, release date, type, highlights
+  - Run: npm run scraper:versions
+
+World Records Scraper
+  - Source: speedrun.com API
+  - Updates: Every 6 hours
+  - Data: Player, time, category, video link
+  - Run: npm run scraper:records
+
+Esports Events Scraper
+  - Sources: MCC, Twitch Rivals, community sites
+  - Updates: Every 12 hours
+  - Data: Event name, date, teams, results
+  - Run: npm run scraper:esports
+
+All scrapers include:
+  ✅ Error handling with retries
+  ✅ Detailed logging
+  ✅ Database transactions
+  ✅ Duplicate detection
+  ✅ Rate limiting respect
+
+═════════════════════════════════════════════════════════════════════════════════
+
+🐛 TROUBLESHOOTING
+═════════════════════════════════════════════════════════════════════════════════
+
+"npm: command not found"
+  Solution: Install Node.js from https://nodejs.org/
+  
+"PostgreSQL connection error"
+  Solution: 
+    1. Verify PostgreSQL is running
+    2. Check DATABASE_URL in .env.local
+    3. Try: docker-compose up -d db
+
+"Port 3000 already in use"
+  Solution: PORT=3001 npm run dev
+
+"TypeScript errors"
+  Solution: npm run type-check
+  
+"Build fails"
+  Solution:
+    1. rm -rf .next node_modules
+    2. npm install
+    3. npm run build
+
+More help: See docs/DEPLOYMENT.md or QUICKSTART.md
+
+═════════════════════════════════════════════════════════════════════════════════
+
+✨ YOU'RE ALL SET!
+═════════════════════════════════════════════════════════════════════════════════
+
+Next steps:
+
+1. ✅ npm install
+2. ✅ Configure database
+3. ✅ npm run dev
+4. ✅ Visit http://localhost:3000
+5. ✅ Explore the features!
+
+Questions? Check:
+  - QUICKSTART.md (this file, 5-min guide)
+  - README.md (project overview)
+  - docs/ folder (full documentation)
+
+Ready to customize:
+  - Edit components in src/components/
+  - Modify pages in src/app/
+  - Update styles in src/app/globals.css
+  - Configure scrapers in scripts/
+
+═════════════════════════════════════════════════════════════════════════════════
+
+🎮 HAPPY DEVELOPING! 🎮
+
+Made with ❤️ for Minecraft Community
+Version: 1.0.0 Beta
+Last Updated: June 2024
+
+═════════════════════════════════════════════════════════════════════════════════

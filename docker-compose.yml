@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  db:
+    image: postgres:16-alpine
+    container_name: minecraft-hub-db
+    environment:
+      POSTGRES_USER: minecraft_user
+      POSTGRES_PASSWORD: minecraft_password
+      POSTGRES_DB: minecraft_hub
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minecraft_user"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - minecraft-network
+
+  # Next.js Application
+  app:
+    build:
+      context: .
+      dockerfile: .docker/Dockerfile
+    container_name: minecraft-hub-app
+    environment:
+      DATABASE_URL: "postgresql://minecraft_user:minecraft_password@db:5432/minecraft_hub"
+      NEXT_PUBLIC_API_URL: "http://localhost:3000"
+      NODE_ENV: production
+    ports:
+      - "3000:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - minecraft-network
+    restart: unless-stopped
+
+  # Scheduler for cron jobs
+  scheduler:
+    build:
+      context: .
+      dockerfile: .docker/Dockerfile
+    container_name: minecraft-hub-scheduler
+    environment:
+      DATABASE_URL: "postgresql://minecraft_user:minecraft_password@db:5432/minecraft_hub"
+      NODE_ENV: production
+    command: npm run cron:start
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - minecraft-network
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  minecraft-network:
+    driver: bridge
